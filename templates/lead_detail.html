@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lead.name or 'Lead' }} - Alex Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0F1117;
+            color: #E5E7EB;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 8px;
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #1E2130;
+            color: #FFFFFF;
+        }
+
+        .lead-info h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        .lead-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+            color: #9CA3AF;
+        }
+
+        .lead-meta a {
+            color: #2DD4BF;
+            text-decoration: none;
+        }
+
+        .lead-meta a:hover {
+            text-decoration: underline;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .status-new { background-color: rgba(59, 130, 246, 0.2); color: #3B82F6; }
+        .status-in_progress { background-color: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+        .status-qualified { background-color: rgba(16, 185, 129, 0.2); color: #10B981; }
+        .status-handed_off { background-color: rgba(139, 92, 246, 0.2); color: #8B5CF6; }
+        .status-booked { background-color: rgba(5, 150, 105, 0.2); color: #059669; }
+        .status-lost { background-color: rgba(239, 68, 68, 0.2); color: #EF4444; }
+        .status-out_of_area { background-color: rgba(107, 114, 128, 0.2); color: #9CA3AF; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1A8A7D 0%, #2DD4BF 100%);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #161822;
+            color: #E5E7EB;
+            border: 1px solid #2A2D3A;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1E2130;
+            border-color: #3A3D4A;
+        }
+
+        .btn-success {
+            background-color: rgba(5, 150, 105, 0.2);
+            color: #10B981;
+            border: 1px solid #059669;
+        }
+
+        .btn-success:hover {
+            background-color: rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+            border: 1px solid #EF4444;
+        }
+
+        .btn-danger:hover {
+            background-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Conversation Panel */
+        .conversation-panel {
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 180px);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #2A2D3A;
+            font-weight: 600;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .conversation-thread {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Message Bubbles */
+        .message {
+            max-width: 85%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.customer {
+            align-self: flex-start;
+        }
+
+        .message.assistant {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .message.customer .message-bubble {
+            background-color: #1E2130;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: linear-gradient(135deg, #1A8A7D 0%, #2DD4BF 100%);
+            color: #FFFFFF;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #6B7280;
+            margin-top: 4px;
+            padding: 0 8px;
+        }
+
+        .message.assistant .message-time {
+            text-align: right;
+        }
+
+        /* Report Panel */
+        .report-panel {
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 180px);
+        }
+
+        .report-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .report-pre {
+            background-color: #0F1117;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #D1D5DB;
+        }
+
+        /* Quick Info Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background-color: #0F1117;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        .info-card-label {
+            font-size: 11px;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-card-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #FFFFFF;
+        }
+
+        .info-card-value.teal {
+            color: #2DD4BF;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6B7280;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: flex;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #2A2D3A;
+            border-top-color: #2DD4BF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 8px;
+            color: #FFFFFF;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: #10B981;
+        }
+
+        .toast.error {
+            border-color: #EF4444;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .conversation-panel,
+            .report-panel {
+                max-height: 500px;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <a href="/" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+                <div class="lead-info">
+                    <h1>{{ lead.name or 'Unknown Customer' }}</h1>
+                    <div class="lead-meta">
+                        <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>
+                        <span class="status-badge status-{{ lead.status }}">
+                            {{ lead.status.replace('_', ' ') if lead.status else 'New' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    Generate Report
+                </button>
+                <button class="btn btn-secondary" onclick="sendReport()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13"/>
+                        <path d="M22 2l-7 20-4-9-9-4z"/>
+                    </svg>
+                    Send to {{ owner_name }}
+                </button>
+                <button class="btn btn-success" onclick="updateStatus('booked')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Mark Booked
+                </button>
+                <button class="btn btn-danger" onclick="updateStatus('lost')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                    Mark Lost
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-grid">
+            <!-- Conversation Thread -->
+            <div class="conversation-panel">
+                <div class="panel-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    Conversation ({{ lead.messages|length }} messages)
+                </div>
+                <div class="conversation-thread">
+                    {% if lead.messages %}
+                        {% for msg in lead.messages %}
+                        <div class="message {{ msg.role }}">
+                            <div class="message-bubble">{{ msg.content }}</div>
+                            <div class="message-time">
+                                {{ msg.created_at[:16].replace('T', ' ') if msg.created_at else '' }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            <p>No messages yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Lead Report -->
+            <div class="report-panel">
+                <div class="panel-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    Lead Report
+                </div>
+                <div class="report-content">
+                    <!-- Quick Info Cards -->
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <div class="info-card-label">Home Size</div>
+                            <div class="info-card-value">
+                                {{ lead.bedrooms or '-' }} bed / {{ lead.bathrooms or '-' }} bath / {{ lead.sqft or '-' }} sqft
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">Tier</div>
+                            <div class="info-card-value teal">{{ (lead.tier or 'Unknown').capitalize() }}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">Cleaning Type</div>
+                            <div class="info-card-value">{{ (lead.cleaning_type or 'Unknown').replace('_', ' ').title() }}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">Frequency</div>
+                            <div class="info-card-value">{{ (lead.desired_frequency or 'Not specified').replace('_', ' ').title() }}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">First Visit Price</div>
+                            <div class="info-card-value teal">
+                                {% if lead.first_visit_price_min %}
+                                    ${{ lead.first_visit_price_min|int }} - ${{ lead.first_visit_price_max|int }}
+                                {% else %}
+                                    Not quoted
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">Recurring Price</div>
+                            <div class="info-card-value teal">
+                                {% if lead.recurring_price_min %}
+                                    ${{ lead.recurring_price_min|int }} - ${{ lead.recurring_price_max|int }}
+                                {% else %}
+                                    Not quoted
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Report -->
+                    <div id="reportContainer">
+                        {% if lead.lead_report %}
+                            <pre class="report-pre">{{ lead.lead_report }}</pre>
+                        {% else %}
+                            <div class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                <p>Report not generated yet.<br>Click "Generate Report" to create one.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="loading" id="loadingIndicator">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const leadId = {{ lead.id }};
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        async function generateReport() {
+            const loading = document.getElementById('loadingIndicator');
+            const container = document.getElementById('reportContainer');
+            
+            loading.classList.add('show');
+            
+            try {
+                const response = await fetch(`/lead/${leadId}/report`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    container.innerHTML = `<pre class="report-pre">${data.report}</pre>`;
+                    showToast('Report generated successfully!');
+                } else {
+                    showToast('Failed to generate report', 'error');
+                }
+            } catch (error) {
+                showToast('Error generating report', 'error');
+            }
+            
+            loading.classList.remove('show');
+        }
+
+        async function sendReport() {
+            try {
+                const response = await fetch(`/lead/${leadId}/send-report`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Report sent to {{ owner_name }}!');
+                    // Update status badge
+                    const badge = document.querySelector('.status-badge');
+                    badge.className = 'status-badge status-handed_off';
+                    badge.textContent = 'handed off';
+                } else {
+                    showToast(data.message || 'Email not configured', 'error');
+                }
+            } catch (error) {
+                showToast('Error sending report', 'error');
+            }
+        }
+
+        async function updateStatus(status) {
+            try {
+                const response = await fetch(`/lead/${leadId}/status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(`Lead marked as ${status}!`);
+                    // Update status badge
+                    const badge = document.querySelector('.status-badge');
+                    badge.className = 'status-badge status-' + status;
+                    badge.textContent = status.replace('_', ' ');
+                } else {
+                    showToast('Failed to update status', 'error');
+                }
+            } catch (error) {
+                showToast('Error updating status', 'error');
+            }
+        }
+
+        // Scroll conversation to bottom
+        document.addEventListener('DOMContentLoaded', () => {
+            const thread = document.querySelector('.conversation-thread');
+            if (thread) {
+                thread.scrollTop = thread.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>

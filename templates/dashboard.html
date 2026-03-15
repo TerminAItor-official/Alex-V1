@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Agent Dashboard - {{ company_name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0F1117;
+            color: #E5E7EB;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 span {
+            color: #2DD4BF;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1A8A7D 0%, #2DD4BF 100%);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(45, 212, 191, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #161822;
+            color: #E5E7EB;
+            border: 1px solid #2A2D3A;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1E2130;
+            border-color: #3A3D4A;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #3A3D4A;
+            transform: translateY(-2px);
+        }
+
+        .stat-card.highlight {
+            border-color: #2DD4BF;
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.1) 0%, rgba(26, 138, 125, 0.1) 100%);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.highlight .stat-value {
+            color: #2DD4BF;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Leads Table */
+        .leads-section {
+            background-color: #161822;
+            border: 1px solid #2A2D3A;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .leads-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid #2A2D3A;
+        }
+
+        .leads-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: #0F1117;
+            border: 1px solid #2A2D3A;
+            border-radius: 8px;
+            padding: 8px 12px;
+            gap: 8px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #E5E7EB;
+            font-size: 14px;
+            outline: none;
+            width: 200px;
+        }
+
+        .search-box input::placeholder {
+            color: #6B7280;
+        }
+
+        .leads-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leads-table th {
+            text-align: left;
+            padding: 14px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background-color: #0F1117;
+            border-bottom: 1px solid #2A2D3A;
+        }
+
+        .leads-table td {
+            padding: 16px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid #2A2D3A;
+        }
+
+        .leads-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leads-table tr:hover {
+            background-color: rgba(45, 212, 191, 0.05);
+        }
+
+        .lead-name {
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .lead-phone {
+            color: #2DD4BF;
+        }
+
+        .lead-phone a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .lead-phone a:hover {
+            text-decoration: underline;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .status-new { background-color: rgba(59, 130, 246, 0.2); color: #3B82F6; }
+        .status-in_progress { background-color: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+        .status-qualified { background-color: rgba(16, 185, 129, 0.2); color: #10B981; }
+        .status-handed_off { background-color: rgba(139, 92, 246, 0.2); color: #8B5CF6; }
+        .status-booked { background-color: rgba(5, 150, 105, 0.2); color: #059669; }
+        .status-lost { background-color: rgba(239, 68, 68, 0.2); color: #EF4444; }
+        .status-out_of_area { background-color: rgba(107, 114, 128, 0.2); color: #9CA3AF; }
+
+        /* Source Badges */
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            background-color: #1E2130;
+            color: #9CA3AF;
+            text-transform: uppercase;
+        }
+
+        .source-sms { color: #2DD4BF; }
+        .source-web_form { color: #3B82F6; }
+        .source-social_media { color: #EC4899; }
+
+        /* Date */
+        .lead-date {
+            color: #6B7280;
+            font-size: 13px;
+        }
+
+        /* Action Link */
+        .action-link {
+            color: #2DD4BF;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .action-link:hover {
+            color: #1A8A7D;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: #6B7280;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #9CA3AF;
+            margin-bottom: 8px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .leads-table th,
+            .leads-table td {
+                padding: 12px 16px;
+            }
+
+            .leads-table .hide-mobile {
+                display: none;
+            }
+
+            .search-box input {
+                width: 140px;
+            }
+        }
+
+        /* Refresh Animation */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Alex</span> Agent
+            </h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="location.reload()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card highlight">
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">Total Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.new }}</div>
+                <div class="stat-label">New</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.in_progress }}</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.qualified }}</div>
+                <div class="stat-label">Qualified</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.handed_off }}</div>
+                <div class="stat-label">Handed Off</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.booked }}</div>
+                <div class="stat-label">Booked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.out_of_area }}</div>
+                <div class="stat-label">Out of Area</div>
+            </div>
+        </div>
+
+        <!-- Leads Table -->
+        <section class="leads-section">
+            <div class="leads-header">
+                <h2>All Leads</h2>
+                <div class="search-box">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search leads..." onkeyup="filterLeads()">
+                </div>
+            </div>
+
+            {% if leads %}
+            <table class="leads-table" id="leadsTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th class="hide-mobile">Source</th>
+                        <th class="hide-mobile">Type</th>
+                        <th>Status</th>
+                        <th class="hide-mobile">Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr data-name="{{ lead.name or '' }}" data-phone="{{ lead.phone }}">
+                        <td>
+                            <span class="lead-name">{{ lead.name or 'Unknown' }}</span>
+                        </td>
+                        <td class="lead-phone">
+                            <a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>
+                        </td>
+                        <td class="hide-mobile">
+                            <span class="source-badge source-{{ lead.source }}">
+                                {{ lead.source.replace('_', ' ') if lead.source else 'SMS' }}
+                            </span>
+                        </td>
+                        <td class="hide-mobile">
+                            {{ (lead.cleaning_type or 'Unknown').replace('_', ' ').title() }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ lead.status }}">
+                                {{ lead.status.replace('_', ' ') if lead.status else 'New' }}
+                            </span>
+                        </td>
+                        <td class="hide-mobile">
+                            <span class="lead-date">{{ lead.created_at.strftime('%b %d, %Y') if lead.created_at else 'N/A' }}</span>
+                        </td>
+                        <td>
+                            <a href="/lead/{{ lead.id }}" class="action-link">
+                                View
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <h3>No leads yet</h3>
+                <p>When customers text in, their conversations will appear here.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script>
+        function filterLeads() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#leadsTable tbody tr');
+            
+            rows.forEach(row => {
+                const name = row.dataset.name.toLowerCase();
+                const phone = row.dataset.phone.toLowerCase();
+                const text = row.textContent.toLowerCase();
+                
+                if (name.includes(input) || phone.includes(input) || text.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Auto-refresh every 30 seconds
+        // setInterval(() => location.reload(), 30000);
+    </script>
+</body>
+</html>
